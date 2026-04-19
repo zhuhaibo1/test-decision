@@ -1,0 +1,116 @@
+<template>
+  <div class="page-container">
+    <el-card class="settings-card">
+      <template #header><span>计划维修方案生成设置</span></template>
+      <el-form :model="settings" label-width="150px">
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="任务提前发布时间(天)">
+              <el-input-number v-model="settings.taskReleaseAdvanceDays" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="平均日利用率h">
+              <el-input-number v-model="settings.avgDailyUtilizationH" :step="0.1" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="平均日利用率c">
+              <el-input-number v-model="settings.avgDailyUtilizationC" :step="0.1" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item>
+              <el-button type="primary" @click="saveSettings">保存</el-button>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+    </el-card>
+    <el-card class="result-card">
+      <template #header><span>生成结果</span></template>
+      <el-form inline>
+        <el-form-item label="飞机编号">
+          <el-input v-model="searchAircraftNumber" placeholder="请输入飞机编号" clearable />
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" @click="loadGenerated">查询</el-button>
+        </el-form-item>
+      </el-form>
+      <el-table :data="generatedData" border>
+        <el-table-column prop="aircraftNumber" label="飞机编号" />
+        <el-table-column prop="releaseDate" label="公布日期" />
+        <el-table-column prop="deadlineDate" label="维修截至日期" />
+        <el-table-column prop="workCardNumber" label="工卡编号" />
+        <el-table-column prop="manHours" label="工时" />
+      </el-table>
+      <el-pagination v-model:current-page="pagination.page" v-model:page-size="pagination.size" :total="pagination.total" 
+        layout="total, sizes, prev, pager, next, jumper" @change="loadGenerated" style="margin-top: 20px" />
+    </el-card>
+  </div>
+</template>
+<script setup>
+import { ref, reactive, onMounted } from 'vue'
+import axios from 'axios'
+import { ElMessage } from 'element-plus'
+const settings = reactive({})
+const searchAircraftNumber = ref('')
+const generatedData = ref([])
+const pagination = reactive({ page: 1, size: 10, total: 0 })
+const loadSettings = async () => {
+  try {
+    const { data } = await axios.get('/api/plan-maintenance/settings')
+    Object.assign(settings, data.data || {})
+  } catch (e) { ElMessage.error('加载失败') }
+}
+const saveSettings = async () => {
+  try {
+    await axios.post('/api/plan-maintenance/settings/save', settings)
+    ElMessage.success('保存成功')
+  } catch (e) { ElMessage.error('保存失败') }
+}
+const loadGenerated = async () => {
+  try {
+    const { data } = await axios.get('/api/plan-maintenance/generated/list', { params: { page: pagination.page, size: pagination.size, aircraftNumber: searchAircraftNumber.value } })
+    generatedData.value = data.data || []
+    pagination.total = data.total || 0
+  } catch (e) { ElMessage.error('加载失败') }
+}
+onMounted(() => { loadSettings(); loadGenerated() })
+</script>
+<style scoped>
+.page-container { 
+  padding: 20px; 
+  display: flex; 
+  flex-direction: column; 
+  gap: 20px; 
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.settings-card { 
+  background: #fff; 
+  border-radius: 8px; 
+  flex-shrink: 0;
+}
+.result-card { 
+  background: #fff; 
+  border-radius: 8px; 
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.result-card :deep(.el-card__body) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.result-card .el-table {
+  flex: 1;
+  overflow: auto;
+}
+</style>
