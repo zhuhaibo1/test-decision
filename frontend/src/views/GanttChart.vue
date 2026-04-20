@@ -4,7 +4,10 @@
       <template #header><span>机队生成计划甘特图</span></template>
       <el-form inline>
         <el-form-item label="飞机号"><el-input v-model="searchAircraftNumber" clearable /></el-form-item>
-        <el-form-item><el-button type="primary" @click="loadData">查询</el-button></el-form-item>
+        <el-form-item>
+          <el-button type="primary" :icon="Search" :loading="loading.query" @click="loadData">查询</el-button>
+          <el-button :icon="RefreshRight" @click="handleReset">重置</el-button>
+        </el-form-item>
       </el-form>
       <div class="gantt-chart">
         <div class="gantt-header">
@@ -22,15 +25,27 @@
   </div>
 </template>
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import axios from 'axios'
+import { Search, RefreshRight } from '@element-plus/icons-vue'
 const searchAircraftNumber = ref('')
 const ganttData = ref([])
+const loading = reactive({
+  query: false
+})
 const loadData = async () => {
-  const { data } = await axios.get('/api/gantt/data', { params: { aircraftNumber: searchAircraftNumber.value } })
-  ganttData.value = data.data || []
+  loading.query = true
+  try {
+    const { data } = await axios.get('/api/gantt/data', { params: { aircraftNumber: searchAircraftNumber.value } })
+    ganttData.value = data.data || []
+  } catch (e) { console.error('加载失败', e) }
+  finally { loading.query = false }
 }
 const isInDay = (item, day) => { return true }
+const handleReset = () => {
+  searchAircraftNumber.value = ''
+  loadData()
+}
 onMounted(() => { loadData() })
 </script>
 <style scoped>

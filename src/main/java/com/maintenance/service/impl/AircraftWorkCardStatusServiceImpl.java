@@ -1,5 +1,6 @@
 package com.maintenance.service.impl;
 
+import com.maintenance.entity.ACheckPlanGenerated;
 import com.maintenance.entity.AircraftWorkCardStatus;
 import com.maintenance.repository.AircraftWorkCardStatusRepository;
 import com.maintenance.service.AircraftWorkCardStatusService;
@@ -14,10 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 import javax.servlet.http.HttpServletResponse;
 import java.io.InputStream;
 import java.math.BigDecimal;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * 飞机工卡状态服务实现类
@@ -80,6 +78,21 @@ public class AircraftWorkCardStatusServiceImpl implements AircraftWorkCardStatus
         response.put("message", "删除成功");
         return response;
     }
+
+    @Override
+    public Map<String, Object> batchDelete(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("message", "请选择要删除的记录");
+            return response;
+        }
+        repository.deleteBatchIds(ids);
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("message", "成功删除" + ids.size() + "条记录");
+        return response;
+    }
     
     /**
      * {@inheritDoc}
@@ -90,6 +103,7 @@ public class AircraftWorkCardStatusServiceImpl implements AircraftWorkCardStatus
         Workbook workbook = new XSSFWorkbook(inputStream);
         Sheet sheet = workbook.getSheetAt(0);
         int count = 0;
+        List<AircraftWorkCardStatus> records = new ArrayList<>();
         for (int i = 1; i <= sheet.getLastRowNum(); i++) {
             Row row = sheet.getRow(i);
             if (row == null) continue;
@@ -99,19 +113,22 @@ public class AircraftWorkCardStatusServiceImpl implements AircraftWorkCardStatus
             card.setWorkCardNumber(getCellValue(row.getCell(2)));
             card.setWorkCardTitle(getCellValue(row.getCell(3)));
             card.setOriginalFhInterval(parseBigDecimal(getCellValue(row.getCell(4))));
-            card.setOriginalFcInterval(parseInt(getCellValue(row.getCell(5))));
-            card.setOriginalDyInterval(parseInt(getCellValue(row.getCell(6))));
-            card.setLastCompletionTimeFh(parseDate(getCellValue(row.getCell(7))));
-            card.setLastCompletionTimeFc(parseDate(getCellValue(row.getCell(8))));
-            card.setLastCompletionTimeDy(parseDate(getCellValue(row.getCell(9))));
+            card.setOriginalFcInterval(getCellValue(row.getCell(5)));
+            card.setOriginalDyInterval(getCellValue(row.getCell(6)));
+            card.setLastCompletionTimeFh(getCellValue(row.getCell(7)));
+            card.setLastCompletionTimeFc(getCellValue(row.getCell(8)));
+            card.setLastCompletionTimeDy(getCellValue(row.getCell(9)));
             card.setManHours(parseBigDecimal(getCellValue(row.getCell(10))));
             card.setIsCompleted(parseInt(getCellValue(row.getCell(11))));
             card.setCompletionTime(parseDate(getCellValue(row.getCell(12))));
             card.setCreatedAt(new Date());
             card.setUpdatedAt(new Date());
-            repository.insert(card);
+            records.add(card);
             count++;
         }
+        // 插入数据
+        batchInsert(records);
+
         workbook.close();
         Map<String, Object> response = new HashMap<>();
         response.put("success", true);
@@ -141,11 +158,11 @@ public class AircraftWorkCardStatusServiceImpl implements AircraftWorkCardStatus
             row.createCell(2).setCellValue(card.getWorkCardNumber());
             row.createCell(3).setCellValue(card.getWorkCardTitle());
             row.createCell(4).setCellValue(card.getOriginalFhInterval() != null ? card.getOriginalFhInterval().doubleValue() : 0);
-            row.createCell(5).setCellValue(card.getOriginalFcInterval() != null ? card.getOriginalFcInterval() : 0);
-            row.createCell(6).setCellValue(card.getOriginalDyInterval() != null ? card.getOriginalDyInterval() : 0);
-            row.createCell(7).setCellValue(card.getLastCompletionTimeFh() != null ? card.getLastCompletionTimeFh().toString() : "");
-            row.createCell(8).setCellValue(card.getLastCompletionTimeFc() != null ? card.getLastCompletionTimeFc().toString() : "");
-            row.createCell(9).setCellValue(card.getLastCompletionTimeDy() != null ? card.getLastCompletionTimeDy().toString() : "");
+            row.createCell(5).setCellValue(card.getOriginalFcInterval() != null ? card.getOriginalFcInterval() : "");
+            row.createCell(6).setCellValue(card.getOriginalDyInterval() != null ? card.getOriginalDyInterval() : "");
+            row.createCell(7).setCellValue(card.getLastCompletionTimeFh() != null ? card.getLastCompletionTimeFh() : "");
+            row.createCell(8).setCellValue(card.getLastCompletionTimeFc() != null ? card.getLastCompletionTimeFc() : "");
+            row.createCell(9).setCellValue(card.getLastCompletionTimeDy() != null ? card.getLastCompletionTimeDy() : "");
             row.createCell(10).setCellValue(card.getManHours() != null ? card.getManHours().doubleValue() : 0);
             row.createCell(11).setCellValue(card.getIsCompleted() != null ? card.getIsCompleted() : 0);
             row.createCell(12).setCellValue(card.getCompletionTime() != null ? card.getCompletionTime().toString() : "");
@@ -163,7 +180,15 @@ public class AircraftWorkCardStatusServiceImpl implements AircraftWorkCardStatus
     public List<AircraftWorkCardStatus> getAll() {
         return repository.selectList(null);
     }
-    
+
+    /**
+     * 批量插入数据
+     * @param recordList 数据列表
+     */
+    private void batchInsert(List<AircraftWorkCardStatus> recordList) {
+        if (recordList == null || recordList.isEmpty()) return;
+        repository.insertList(recordList);
+    }
     /**
      * 获取单元格值
      * @param cell 单元格
@@ -178,7 +203,13 @@ public class AircraftWorkCardStatusServiceImpl implements AircraftWorkCardStatus
                 if (DateUtil.isCellDateFormatted(cell)) {
                     return cell.getDateCellValue().toString();
                 }
-                return cell.getNumericCellValue() + "";
+                // 处理数值类型：如果是整数则去掉小数点
+                double numericValue = cell.getNumericCellValue();
+                if (numericValue == (long) numericValue) {
+                    return String.valueOf((long) numericValue);
+                } else {
+                    return String.valueOf(numericValue);
+                }
             default: return "";
         }
     }

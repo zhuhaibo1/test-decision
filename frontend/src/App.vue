@@ -322,4 +322,21 @@ body, html {
   overflow: hidden;
 }
 
+/* 表格表头样式 - 文字不换行，不显示省略号 */
+.el-table th.el-table__cell > .cell {
+  white-space: nowrap;
+  overflow: visible;
+}
+
+/* 表格单元格样式 - 文字不换行，不显示省略号 */
+.el-table td.el-table__cell > .cell {
+  white-space: nowrap;
+  overflow: visible;
+}
+
+/* 表格内容区域允许横向滚动 */
+.el-table .el-table__body-wrapper {
+  overflow-x: auto;
+}
+
 </style>

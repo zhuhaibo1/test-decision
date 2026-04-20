@@ -13,10 +13,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
 import java.io.InputStream;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * 航班计划服务实现类
@@ -78,6 +75,21 @@ public class FlightScheduleServiceImpl implements FlightScheduleService {
         result.put("message", "删除成功");
         return result;
     }
+
+    @Override
+    public Map<String, Object> batchDelete(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            Map<String, Object> result = new HashMap<>();
+            result.put("success", false);
+            result.put("message", "请选择要删除的记录");
+            return result;
+        }
+        flightScheduleRepository.deleteBatchIds(ids);
+        Map<String, Object> result = new HashMap<>();
+        result.put("success", true);
+        result.put("message", "成功删除" + ids.size() + "条记录");
+        return result;
+    }
     
     /**
      * {@inheritDoc}
@@ -88,6 +100,7 @@ public class FlightScheduleServiceImpl implements FlightScheduleService {
         Workbook workbook = new XSSFWorkbook(inputStream);
         Sheet sheet = workbook.getSheetAt(0);
         int count = 0;
+        List<FlightSchedule> list = new ArrayList<>();
         for (int i = 1; i <= sheet.getLastRowNum(); i++) {
             Row row = sheet.getRow(i);
             if (row == null) continue;
@@ -111,9 +124,10 @@ public class FlightScheduleServiceImpl implements FlightScheduleService {
             fs.setActualArrivalTime(parseDate(getCellValue(row.getCell(16))));
             fs.setCreatedAt(new Date());
             fs.setUpdatedAt(new Date());
-            flightScheduleRepository.insert(fs);
+            list.add(fs);
             count++;
         }
+        batchInsert(list);
         workbook.close();
         Map<String, Object> result = new HashMap<>();
         result.put("success", true);
@@ -192,7 +206,13 @@ public class FlightScheduleServiceImpl implements FlightScheduleService {
                 if (DateUtil.isCellDateFormatted(cell)) {
                     return cell.getDateCellValue().toString();
                 }
-                return cell.getNumericCellValue() + "";
+                // 处理数值类型：如果是整数则去掉小数点
+                double numericValue = cell.getNumericCellValue();
+                if (numericValue == (long) numericValue) {
+                    return String.valueOf((long) numericValue);
+                } else {
+                    return String.valueOf(numericValue);
+                }
             case BOOLEAN: return cell.getBooleanCellValue() + "";
             default: return "";
         }
@@ -239,5 +259,13 @@ public class FlightScheduleServiceImpl implements FlightScheduleService {
         } catch (Exception e) {
             return null;
         }
+    }
+    /**
+     * 批量插入数据
+     * @param recordList 数据列表
+     */
+    private void batchInsert(List<FlightSchedule> recordList) {
+        if (recordList == null || recordList.isEmpty()) return;
+        flightScheduleRepository.insertList(recordList);
     }
 }

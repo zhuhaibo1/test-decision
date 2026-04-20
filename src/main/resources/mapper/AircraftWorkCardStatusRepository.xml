@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.maintenance.repository.AircraftWorkCardStatusRepository">
+
+    <insert id="insertList">
+        INSERT INTO aircraft_work_card_status (
+            aircraft_number,
+            task_type,
+            work_card_number,
+            work_card_title,
+            original_fh_interval,
+            original_fc_interval,
+            original_dy_interval,
+            last_completion_time_fh,
+            last_completion_time_fc,
+            last_completion_time_dy,
+            man_hours,
+            is_completed,
+            completion_time,
+            created_at,
+            updated_at
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.aircraftNumber},
+                #{item.taskType},
+                #{item.workCardNumber},
+                #{item.workCardTitle},
+                #{item.originalFhInterval},
+                #{item.originalFcInterval},
+                #{item.originalDyInterval},
+                #{item.lastCompletionTimeFh},
+                #{item.lastCompletionTimeFc},
+                #{item.lastCompletionTimeDy},
+                #{item.manHours},
+                #{item.isCompleted},
+                #{item.completionTime},
+                #{item.createdAt},
+                #{item.updatedAt}
+            )
+        </foreach>
+    </insert>
+</mapper>

@@ -3,12 +3,15 @@
     <el-card class="table-card">
       <template #header>
         <div class="card-header"><span>计划维修任务</span>
-          <div class="header-buttons"><el-button type="primary" @click="handleAdd">新增</el-button></div>
+          <div class="header-buttons"><el-button type="primary" :icon="Plus" @click="handleAdd">新增</el-button></div>
         </div>
       </template>
       <el-form inline>
         <el-form-item label="飞机号"><el-input v-model="searchForm.aircraftNumber" placeholder="请输入飞机号" clearable /></el-form-item>
-        <el-form-item><el-button type="primary" @click="loadData">查询</el-button></el-form-item>
+        <el-form-item>
+          <el-button type="primary" :icon="Search" :loading="loading.query" @click="loadData">查询</el-button>
+          <el-button :icon="RefreshRight" @click="handleReset">重置</el-button>
+        </el-form-item>
       </el-form>
       <el-table :data="tableData" border>
         <el-table-column prop="aircraftNumber" label="飞机号" />
@@ -32,19 +35,30 @@
 import { ref, reactive, onMounted } from 'vue'
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
+import { Plus, Search, RefreshRight } from '@element-plus/icons-vue'
 const tableData = ref([])
 const searchForm = reactive({ aircraftNumber: '' })
 const pagination = reactive({ page: 1, size: 10, total: 0 })
 const form = reactive({})
 const dialogVisible = ref(false)
+const loading = reactive({
+  query: false
+})
 const loadData = async () => {
+  loading.query = true
   try {
     const { data } = await axios.get('/api/maintenance-task/planned/list', { params: { ...pagination, ...searchForm } })
     tableData.value = data.data || []
     pagination.total = data.total || 0
   } catch (e) { ElMessage.error('加载失败') }
+  finally { loading.query = false }
 }
 const handleAdd = () => { Object.keys(form).forEach(k => form[k] = null); dialogVisible.value = true }
+const handleReset = () => {
+  searchForm.aircraftNumber = ''
+  pagination.page = 1
+  loadData()
+}
 onMounted(() => { loadData() })
 </script>
 <style scoped>

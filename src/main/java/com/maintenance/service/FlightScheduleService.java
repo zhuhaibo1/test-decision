@@ -36,6 +36,8 @@ public interface FlightScheduleService {
      * @return 操作结果
      */
     Map<String, Object> delete(Long id);
+
+    Map<String, Object> batchDelete(List<Long> ids);
     
     /**
      * 导入Excel文件

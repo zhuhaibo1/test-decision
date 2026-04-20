@@ -31,4 +31,14 @@ public interface ACheckPlanService {
      * @return 分页数据
      */
     Map<String, Object> generatedList(Integer page, Integer size, String aircraftNumber);
+    
+    /**
+     * 从Excel文件导入A检计划并查询
+     * 先清空数据库，然后从Excel导入数据，最后返回查询结果
+     * @param page 页码
+     * @param size 每页大小
+     * @param aircraftNumber 飞机号（可选）
+     * @return 分页数据
+     */
+    Map<String, Object> importFromExcelAndQuery(Integer page, Integer size, String aircraftNumber);
 }

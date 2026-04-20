@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.maintenance.repository.TypeOneNonRoutineTaskRepository">
+
+    <insert id="insertList">
+        INSERT INTO type_one_non_routine_task (
+            work_card_command_number,
+            aircraft_model,
+            aircraft_number,
+            csair_release_date,
+            estimated_man_hours,
+            created_at,
+            updated_at
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.workCardCommandNumber},
+                #{item.aircraftModel},
+                #{item.aircraftNumber},
+                #{item.csairReleaseDate},
+                #{item.estimatedManHours},
+                #{item.createdAt},
+                #{item.updatedAt}
+            )
+        </foreach>
+    </insert>
+</mapper>

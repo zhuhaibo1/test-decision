@@ -51,4 +51,20 @@ public class ACheckPlanController {
             @RequestParam(required = false) String aircraftNumber) {
         return aCheckPlanService.generatedList(page, size, aircraftNumber);
     }
+    
+    /**
+     * 从Excel导入A检计划并查询
+     * 先清空数据库，从data/Output/A检计划.xlsx读取数据导入，然后返回查询结果
+     * @param page 页码
+     * @param size 每页大小
+     * @param aircraftNumber 飞机号
+     * @return 分页数据
+     */
+    @GetMapping("/generated/import-and-query")
+    public Map<String, Object> importFromExcelAndQuery(
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "10") Integer size,
+            @RequestParam(required = false) String aircraftNumber) {
+        return aCheckPlanService.importFromExcelAndQuery(page, size, aircraftNumber);
+    }
 }

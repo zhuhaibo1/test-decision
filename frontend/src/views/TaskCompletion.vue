@@ -4,7 +4,10 @@
       <template #header><span>完成任务记录</span></template>
       <el-form inline>
         <el-form-item label="飞机号"><el-input v-model="searchAircraftNumber" clearable /></el-form-item>
-        <el-form-item><el-button type="primary" @click="loadData">查询</el-button></el-form-item>
+        <el-form-item>
+          <el-button type="primary" :icon="Search" :loading="loading.query" @click="loadData">查询</el-button>
+          <el-button :icon="RefreshRight" @click="handleReset">重置</el-button>
+        </el-form-item>
       </el-form>
       <el-table :data="tableData" border>
         <el-table-column prop="aircraftNumber" label="飞机号" />
@@ -41,21 +44,32 @@
 import { ref, reactive, onMounted } from 'vue'
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
+import { Search, RefreshRight } from '@element-plus/icons-vue'
 const searchAircraftNumber = ref('')
 const tableData = ref([])
 const pagination = reactive({ page: 1, size: 10, total: 0 })
+const loading = reactive({
+  query: false
+})
 const loadData = async () => {
+  loading.query = true
   try {
     const { data } = await axios.get('/api/task-completion/list', { params: { ...pagination, aircraftNumber: searchAircraftNumber.value } })
     tableData.value = data.data || []
     pagination.total = data.total || 0
   } catch (e) { ElMessage.error('加载失败') }
+  finally { loading.query = false }
 }
 const updateRow = async (row) => {
   try {
     await axios.post(`/api/task-completion/update/${row.id}`, row)
     ElMessage.success('更新成功')
   } catch (e) { ElMessage.error('更新失败') }
+}
+const handleReset = () => {
+  searchAircraftNumber.value = ''
+  pagination.page = 1
+  loadData()
 }
 onMounted(() => { loadData() })
 </script>

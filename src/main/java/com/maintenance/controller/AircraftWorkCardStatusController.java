@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -55,6 +56,11 @@ public class AircraftWorkCardStatusController {
     @DeleteMapping("/delete/{id}")
     public Map<String, Object> delete(@PathVariable Long id) {
         return aircraftWorkCardStatusService.delete(id);
+    }
+
+    @PostMapping("/batch-delete")
+    public Map<String, Object> batchDelete(@RequestBody List<Long> ids) {
+        return aircraftWorkCardStatusService.batchDelete(ids);
     }
     
     /**

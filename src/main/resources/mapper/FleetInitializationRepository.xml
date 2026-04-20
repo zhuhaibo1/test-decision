@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.maintenance.repository.FleetInitializationRepository">
+
+    <insert id="insertList">
+        INSERT INTO fleet_initialization (
+            aircraft_number,
+            last_a_check_flight_hours,
+            last_flight_hours,
+            created_at,
+            updated_at
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.aircraftNumber},
+                #{item.lastACheckFlightHours},
+                #{item.lastFlightHours},
+                #{item.createdAt},
+                #{item.updatedAt}
+            )
+        </foreach>
+    </insert>
+</mapper>

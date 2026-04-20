@@ -23,7 +23,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item>
-              <el-button type="primary" @click="saveSettings">保存</el-button>
+              <el-button type="primary" :loading="loading.save" @click="saveSettings">保存</el-button>
             </el-form-item>
           </el-col>
         </el-row>
@@ -36,7 +36,8 @@
           <el-input v-model="searchAircraftNumber" placeholder="请输入飞机编号" clearable />
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" @click="loadGenerated">查询</el-button>
+          <el-button type="primary" :icon="Search" :loading="loading.query" @click="loadGenerated">查询</el-button>
+          <el-button :icon="RefreshRight" @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
       <el-table :data="generatedData" border>
@@ -55,10 +56,15 @@
 import { ref, reactive, onMounted } from 'vue'
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
+import { Search, RefreshRight } from '@element-plus/icons-vue'
 const settings = reactive({})
 const searchAircraftNumber = ref('')
 const generatedData = ref([])
 const pagination = reactive({ page: 1, size: 10, total: 0 })
+const loading = reactive({
+  query: false,
+  save: false
+})
 const loadSettings = async () => {
   try {
     const { data } = await axios.get('/api/plan-maintenance/settings')
@@ -66,18 +72,28 @@ const loadSettings = async () => {
   } catch (e) { ElMessage.error('加载失败') }
 }
 const saveSettings = async () => {
+  loading.save = true
   try {
     await axios.post('/api/plan-maintenance/settings/save', settings)
     ElMessage.success('保存成功')
   } catch (e) { ElMessage.error('保存失败') }
+  finally { loading.save = false }
 }
 const loadGenerated = async () => {
+  loading.query = true
   try {
     const { data } = await axios.get('/api/plan-maintenance/generated/list', { params: { page: pagination.page, size: pagination.size, aircraftNumber: searchAircraftNumber.value } })
     generatedData.value = data.data || []
     pagination.total = data.total || 0
   } catch (e) { ElMessage.error('加载失败') }
+  finally { loading.query = false }
 }
+const handleReset = () => {
+  searchAircraftNumber.value = ''
+  pagination.page = 1
+  loadGenerated()
+}
+
 onMounted(() => { loadSettings(); loadGenerated() })
 </script>
 <style scoped>

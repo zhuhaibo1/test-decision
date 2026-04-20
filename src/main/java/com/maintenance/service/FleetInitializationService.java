@@ -13,6 +13,8 @@ public interface FleetInitializationService {
     Map<String, Object> save(FleetInitialization fleet);
     
     Map<String, Object> delete(Long id);
+
+    Map<String, Object> batchDelete(List<Long> ids);
     
     Map<String, Object> importExcel(MultipartFile file) throws Exception;
     

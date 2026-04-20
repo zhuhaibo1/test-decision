@@ -8,6 +8,10 @@ import com.maintenance.service.MaintenanceTaskService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import org.springframework.web.multipart.MultipartFile;
+
+import javax.servlet.http.HttpServletResponse;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -84,6 +88,33 @@ public class MaintenanceTaskController {
     public Map<String, Object> deletePredicted(@PathVariable Long id) {
         return maintenanceTaskService.deletePredicted(id);
     }
+
+    @PostMapping("/predicted/batch-delete")
+    public Map<String, Object> batchDeletePredicted(@RequestBody List<Long> ids) {
+        return maintenanceTaskService.batchDeletePredicted(ids);
+    }
+    
+    /**
+     * 导入预测维修任务Excel
+     * @param file Excel文件
+     * @return 导入结果
+     * @throws Exception 导入异常
+     */
+    @PostMapping("/predicted/import")
+    public Map<String, Object> importPredicted(MultipartFile file) throws Exception {
+        return maintenanceTaskService.importPredicted(file);
+    }
+    
+    /**
+     * 导出预测维修任务Excel
+     * @param aircraftNumber 飞机号（可选）
+     * @param response HTTP响应对象
+     * @throws Exception 导出异常
+     */
+    @GetMapping("/predicted/export")
+    public void exportPredicted(@RequestParam(required = false) String aircraftNumber, HttpServletResponse response) throws Exception {
+        maintenanceTaskService.exportPredicted(aircraftNumber, response);
+    }
     
     // ==================== 一类非例行任务 ====================
     
@@ -121,6 +152,33 @@ public class MaintenanceTaskController {
     public Map<String, Object> deleteType1(@PathVariable Long id) {
         return maintenanceTaskService.deleteType1(id);
     }
+
+    @PostMapping("/type1/batch-delete")
+    public Map<String, Object> batchDeleteType1(@RequestBody List<Long> ids) {
+        return maintenanceTaskService.batchDeleteType1(ids);
+    }
+    
+    /**
+     * 导入一类非例行任务Excel
+     * @param file Excel文件
+     * @return 导入结果
+     * @throws Exception 导入异常
+     */
+    @PostMapping("/type1/import")
+    public Map<String, Object> importType1(MultipartFile file) throws Exception {
+        return maintenanceTaskService.importType1(file);
+    }
+    
+    /**
+     * 导出一类非例行任务Excel
+     * @param aircraftNumber 飞机号（可选）
+     * @param response HTTP响应对象
+     * @throws Exception 导出异常
+     */
+    @GetMapping("/type1/export")
+    public void exportType1(@RequestParam(required = false) String aircraftNumber, HttpServletResponse response) throws Exception {
+        maintenanceTaskService.exportType1(aircraftNumber, response);
+    }
     
     // ==================== 二类非例行任务 ====================
     
@@ -157,5 +215,32 @@ public class MaintenanceTaskController {
     @DeleteMapping("/type2/delete/{id}")
     public Map<String, Object> deleteType2(@PathVariable Long id) {
         return maintenanceTaskService.deleteType2(id);
+    }
+
+    @PostMapping("/type2/batch-delete")
+    public Map<String, Object> batchDeleteType2(@RequestBody List<Long> ids) {
+        return maintenanceTaskService.batchDeleteType2(ids);
+    }
+    
+    /**
+     * 导入二类非例行任务Excel
+     * @param file Excel文件
+     * @return 导入结果
+     * @throws Exception 导入异常
+     */
+    @PostMapping("/type2/import")
+    public Map<String, Object> importType2(MultipartFile file) throws Exception {
+        return maintenanceTaskService.importType2(file);
+    }
+    
+    /**
+     * 导出二类非例行任务Excel
+     * @param aircraftNumber 飞机号（可选）
+     * @param response HTTP响应对象
+     * @throws Exception 导出异常
+     */
+    @GetMapping("/type2/export")
+    public void exportType2(@RequestParam(required = false) String aircraftNumber, HttpServletResponse response) throws Exception {
+        maintenanceTaskService.exportType2(aircraftNumber, response);
     }
 }

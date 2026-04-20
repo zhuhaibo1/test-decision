@@ -11,14 +11,23 @@ import java.util.Date;
 public class DynamicPlanningFlight {
     @TableId(type = IdType.AUTO)
     private Long id;
+    private String carrier;
     private String flightNumber;
     private Date flightDate;
     private String departureAirport;
     private String arrivalAirport;
     private String baseStation;
-    private String aircraftNumber;
+    private String aircraftModel;
     private Date plannedDepartureTime;
     private Date plannedArrivalTime;
+    private String flightType;
+    private String flightStatus;
+    private String aircraftNumber;
+    private String authorizedAircraftModel;
+    private Date estimatedDepartureTime;
+    private Date estimatedArrivalTime;
+    private Date actualDepartureTime;
+    private Date actualArrivalTime;
     private Date createdAt;
     private Date updatedAt;
 }
